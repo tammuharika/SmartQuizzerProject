@@ -1,0 +1,4 @@
+user_id,topic,sub_topic,difficulty,attempts_level_total,avg_accuracy_level,last3_avg,trend,std_accuracy_level,overall_topic_avg,user_total_attempts,label,message
+1,python,basics,Easy,36,61.11,60.0,1.14,39.12,67.27,48,suggest_same_level,Fair attempt. Review this topic and try again for better results.
+1,python,oops,Easy,7,100.0,100.0,0.0,0.0,67.27,48,suggest_next_level,Excellent performance! Keep it up and challenge yourself with harder quizzes.
+1,sql,basics,Easy,3,93.33,93.33,10.0,11.55,75.0,48,suggest_next_level,Excellent performance! Keep it up and challenge yourself with harder quizzes.

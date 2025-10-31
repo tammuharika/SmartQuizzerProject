@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #89f7fe, #66a6ff);
+  display: flex;
+  justify-content: center;
+  padding: 20px 10px;
+}
+.container {
+  background: #fff;
+  border-radius: 20px;
+  padding: 30px;
+  max-width: 900px;
+  width: 100%;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+}
+h1 { text-align: center; color: #16a085; }
+.question { display: none; margin-bottom: 20px; }
+.question.active { display: block; }
+.options label {
+  display: block;
+  margin-bottom: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+  background: #f9fafc;
+  cursor: pointer;
+}
+.options input[type="radio"] { margin-right: 10px; }
+.buttons { display: flex; justify-content: space-between; margin-top: 20px; }
+button { padding: 10px 20px; border: none; border-radius: 12px; background: #16a085; color: white; cursor: pointer; font-weight: bold; }
+button:hover { background: #138d75; }
+.result { text-align: center; }
+
+/* Table styling */
+table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+th { background: #16a085; color: white; }
+
+/* ✅ Flexbox for chart + table */
+.result-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-top: 20px;
+  justify-content: center;
+  align-items: flex-start;
+}
+.chart-box {
+  flex: 0 0 220px;
+  text-align: center;
+}
+#pieChart {
+  max-width: 200px;
+  max-height: 200px;
+  margin: auto;
+  display: block;
+}
+.table-box {
+  flex: 1;
+  min-width: 300px;
+}
+
+/* ✅ Unified purple buttons */
+.action-btn {
+  margin-top: 15px;
+  display: inline-block;
+  padding: 10px 20px;
+  background: #764ba2;
+  color: #fff;
+  border-radius: 50px;
+  text-decoration: none;
+  font-weight: bold;
+  transition: background 0.3s;
+}
+.action-btn:hover {
+  background: #5e3b8c;
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>
+Quiz: {{ quiz_topic }} - {{ quiz_sub_topic }} ({{ quiz_difficulty }})
+</h1>
+
+{% if show_result %}
+  <!-- RESULT SECTION -->
+  <div class="result">
+    <h2>Your Score: {{ score }}%</h2>
+
+    <div class="result-layout">
+      <!-- Chart -->
+      <div class="chart-box">
+        <canvas id="pieChart"></canvas>
+
+        <!-- ✅ Buttons -->
+        <a href="{% url 'start_quiz' %}?topic={{ quiz_topic }}&sub_topic={{ quiz_sub_topic }}&difficulty={{ quiz_difficulty }}" class="action-btn">
+          Retake Quiz
+        </a>
+        <a href="{% url 'userdashboard' %}" class="action-btn">
+          Dashboard
+        </a>
+      </div>
+
+      <!-- Table -->
+      <div class="table-box">
+        <h3>Review Answers:</h3>
+        <table>
+          <tr>
+            <th>Question</th>
+            <th>Your Answer</th>
+            <th>Correct Answer</th>
+          </tr>
+          {% for a in answers %}
+          <tr>
+            <td>{{ a.question }}</td>
+            <td style="color:{% if a.result == 'correct' %}green{% else %}red{% endif %}">{{ a.selected|default:"No Answer" }}</td>
+            <td>{{ a.correct_answer_text }}</td>
+          </tr>
+          {% endfor %}
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ctx = document.getElementById('pieChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'pie',
+      data: {
+        labels: ['Correct','Wrong'],
+        datasets:[{
+          data: [{{ correct|default:0 }}, {{ wrong|default:0 }}],
+          backgroundColor:['rgba(40,167,69,0.7)','rgba(220,53,69,0.7)']
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true
+      }
+    });
+  </script>
+
+{% else %}
+  <!-- QUIZ FORM -->
+  <form method="POST" action="{% url 'submit_quiz' %}" id="quizForm">
+    {% csrf_token %}
+    {% for q in questions %}
+    <div class="question" id="question{{ forloop.counter }}">
+      <h3>Q{{ forloop.counter }}. {{ q.question }}</h3>
+      <div class="options">
+        <label><input type="radio" name="q{{ q.id }}" value="A" required> {{ q.option_a }}</label>
+        <label><input type="radio" name="q{{ q.id }}" value="B"> {{ q.option_b }}</label>
+        <label><input type="radio" name="q{{ q.id }}" value="C"> {{ q.option_c }}</label>
+        <label><input type="radio" name="q{{ q.id }}" value="D"> {{ q.option_d }}</label>
+      </div>
+    </div>
+    {% endfor %}
+
+    <div class="buttons">
+      <button type="button" id="prevBtn">Previous</button>
+      <button type="button" id="nextBtn">Next</button>
+      <button type="submit" id="submitBtn" style="display:none;">Submit Quiz</button>
+    </div>
+  </form>
+
+  <script>
+    const totalQuestions = {{ questions|length|default:0 }};
+    let currentQuestion = 1;
+
+    function showQuestion(n){
+      for(let i=1;i<=totalQuestions;i++){
+        document.getElementById('question'+i).classList.remove('active');
+      }
+      document.getElementById('question'+n).classList.add('active');
+      document.getElementById('prevBtn').style.display = n===1?'none':'inline-block';
+      document.getElementById('nextBtn').style.display = n===totalQuestions?'none':'inline-block';
+      document.getElementById('submitBtn').style.display = n===totalQuestions?'inline-block':'none';
+    }
+
+    document.getElementById('prevBtn').addEventListener('click', ()=>{ if(currentQuestion>1){currentQuestion--;showQuestion(currentQuestion);} });
+    document.getElementById('nextBtn').addEventListener('click', ()=>{ if(currentQuestion<totalQuestions){currentQuestion++;showQuestion(currentQuestion);} });
+
+    showQuestion(currentQuestion);
+  </script>
+{% endif %}
+
+</div>
+</body>
+</html>

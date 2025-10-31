@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Profile</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      background: #f5f6fa; 
+      margin: 0; 
+      padding: 0; 
+    }
+    .container { 
+      max-width: 700px; 
+      margin: 50px auto; 
+      background: #fff; 
+      padding: 30px; 
+      border-radius: 15px; 
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1); 
+    }
+    h1 { 
+      text-align: center; 
+      color: #16a085; 
+      margin-bottom: 20px; 
+    }
+    .profile-info { 
+      margin-top: 20px; 
+    }
+    .profile-info p { 
+      font-size: 16px; 
+      margin: 15px 0; 
+      display: flex; 
+      align-items: center; 
+      color: #333; 
+    }
+    .profile-info i { 
+      color: #16a085; 
+      margin-right: 10px; 
+      font-size: 18px; 
+    }
+    .btn { 
+      display: inline-block; 
+      padding: 12px 20px; 
+      background: #16a085; 
+      color: #fff; 
+      border-radius: 8px; 
+      text-decoration: none; 
+      transition: 0.3s; 
+      margin-top: 20px; 
+    }
+    .btn:hover { 
+      background: #138d75; 
+    }
+    .btn-container { 
+      text-align: center; 
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1><i class="fa-solid fa-user-circle"></i> User Profile</h1>
+    <div class="profile-info">
+      <p><i class="fa-solid fa-user"></i> <strong>First Name:</strong> {{ user.first_name }}</p>
+      <p><i class="fa-solid fa-user-tag"></i> <strong>Last Name:</strong> {{ user.last_name }}</p>
+      <p><i class="fa-solid fa-envelope"></i> <strong>Email:</strong> {{ user.email }}</p>
+      <p><i class="fa-solid fa-phone"></i> <strong>Contact:</strong> {{ user.contact }}</p>
+    </div>
+    <div class="btn-container">
+      <a href="{% url 'userdashboard' %}" class="btn"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body {
+    margin: 0;
+    font-family: 'Roboto', sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+.form-container {
+    background: #fff;
+    width: 420px;
+    max-width: 95%;
+    padding: 40px 30px;
+    border-radius: 20px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+    transition: transform 0.3s;
+}
+.form-container:hover { transform: translateY(-5px); }
+h2 {
+    text-align: center;
+    color: #16a085;
+    margin-bottom: 25px;
+    font-size: 28px;
+    font-weight: 700;
+}
+.input-box {
+    display: flex;
+    align-items: center;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    padding: 12px;
+    background: #fff;
+}
+.input-box i {
+    color: #16a085;
+    margin-right: 10px;
+    font-size: 18px;
+}
+.input-box input,
+.input-box select {
+    border: none;
+    outline: none;
+    flex: 1;
+    font-size: 14px;
+    padding: 8px 0;
+}
+.input-box select {
+    appearance: none;
+    background: transparent;
+}
+.btn {
+    width: 100%;
+    padding: 12px;
+    background: #16a085;
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+    margin-bottom: 15px;
+}
+.btn:hover {
+    background: #138d75;
+    transform: translateY(-2px);
+}
+a.link-nav {
+    display: block;
+    text-align: center;
+    margin-top: 10px;
+    color: #764ba2;
+    text-decoration: none;
+    font-weight: bold;
+    transition: 0.2s;
+}
+a.link-nav:hover { text-decoration: underline; }
+.error, .success {
+    text-align: center;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+.error { color: red; }
+.success { color: green; }
+</style>
+</head>
+<body>
+
+<div class="form-container">
+<h2>Register</h2>
+
+{% if messages %}
+  {% for message in messages %}
+    <p class="{{ message.tags }}">{{ message }}</p>
+  {% endfor %}
+{% endif %}
+
+<form method="POST" action="/register/">
+  {% csrf_token %}
+  <div class="input-box"><i class="fa fa-user"></i><input type="text" name="firstname" placeholder="First Name" value="{{ request.POST.firstname }}" required></div>
+  <div class="input-box"><i class="fa fa-user"></i><input type="text" name="lastname" placeholder="Last Name" value="{{ request.POST.lastname }}" required></div>
+  <div class="input-box"><i class="fa fa-envelope"></i><input type="email" name="email" placeholder="Email" value="{{ request.POST.email }}" required></div>
+  <div class="input-box"><i class="fa fa-lock"></i><input type="password" name="password" placeholder="Password" required></div>
+  <div class="input-box"><i class="fa fa-lock"></i><input type="password" name="cpassword" placeholder="Re-type Password" required></div>
+  <div class="input-box"><i class="fa fa-phone"></i><input type="text" name="contact" placeholder="Contact" value="{{ request.POST.contact }}" required></div>
+  <div class="input-box"><i class="fa fa-venus-mars"></i>
+    <select name="gender" required>
+      <option value="" disabled selected>Select Gender</option>
+      <option value="Male" {% if request.POST.gender == "Male" %}selected{% endif %}>Male</option>
+      <option value="Female" {% if request.POST.gender == "Female" %}selected{% endif %}>Female</option>
+      <option value="Other" {% if request.POST.gender == "Other" %}selected{% endif %}>Other</option>
+    </select>
+  </div>
+  <button type="submit" class="btn">Register</button>
+</form>
+
+<a href="{% url 'home' %}" class="link-nav">Return to Home</a>
+</div>
+
+</body>
+</html>
